@@ -53,3 +53,37 @@ void vypln_plochu(char plocha[20][20], int velkost_pola)
 		}
 	}
 }
+
+int spocitaj_znaky(char plocha[20][20], int velkost_pola, char aktualny_znak)
+{
+	int dr[4] = { 0, 1, 1, 1 }; // smery pre kontrolu vyhry: horizontalne, vertikalne, diagonalne
+	int dc[4] = { 1, 0, 1, -1 }; 
+
+	for (int r=0; r<velkost_pola; r++)
+	{
+		for (int c=0; c<velkost_pola; c++)
+		{
+			if (plocha[r][c] == aktualny_znak)
+			{
+				// Kontrola vyhry v kazdom smere
+				for (int s=0; s<4; s++)
+				{
+					int pocet = 1;
+					int nr = r + dr[s];
+					int nc = c + dc[s];
+					while (nr >= 0 && nr < velkost_pola && nc >= 0 && nc < velkost_pola && plocha[nr][nc] == aktualny_znak)
+					{
+						pocet++;
+						nr += dr[s];
+						nc += dc[s];
+					}
+					if (pocet >= 3)
+					{
+						return 1;
+					}
+				}
+			}
+		}
+	}
+	return 0;
+}
