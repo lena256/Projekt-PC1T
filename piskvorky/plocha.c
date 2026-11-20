@@ -1,5 +1,6 @@
 #include "plocha.h"
 #include <stdio.h>
+#include <string.h>
 
 void vykresli(char plocha[20][20], int velkost_pola)
 {
@@ -86,4 +87,45 @@ int spocitaj_znaky(char plocha[20][20], int velkost_pola, char aktualny_znak)
 		}
 	}
 	return 0;
+}
+
+typedef struct {
+	char meno[30];
+	int vyhry;
+} Hrac;
+
+void zapis_vysledky(char mena[2][30])
+{
+	Hrac hraci[100];
+	int pocet_hracov = 0;
+	FILE* subor = NULL;
+
+	if (fopen_s(&subor, "tabulka.txt", "r") == 0 && subor != NULL) {
+		while (pocet_hracov < 100 && fscanf_s(subor, "%29s %d", hraci[pocet_hracov].meno, (unsigned)sizeof(hraci[pocet_hracov].meno), &hraci[pocet_hracov].vyhry) == 2) {
+			pocet_hracov++;
+		}
+		fclose(subor);
+	}
+
+	int najdeny = 0;
+	for (int i = 0; i < pocet_hracov; i++) {
+		if (strcmp(hraci[i].meno, mena[0]) == 0) {
+			hraci[i].vyhry++;
+			najdeny = 1;
+			break;
+		}
+	}
+
+	if (!najdeny && pocet_hracov < 100) {
+		strcpy_s(hraci[pocet_hracov].meno, sizeof(hraci[pocet_hracov].meno), mena[0]);
+		hraci[pocet_hracov].vyhry = 1;
+		pocet_hracov++;
+	}
+
+	if (fopen_s(&subor, "tabulka.txt", "w") == 0 && subor != NULL) {
+		for (int i = 0; i < pocet_hracov; i++) {
+			fprintf(subor, "%s %d\n", hraci[i].meno, hraci[i].vyhry);
+		}
+		fclose(subor);
+	}
 }
