@@ -1,6 +1,7 @@
 #include "plocha.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 void vykresli(char plocha[20][20], int velkost_pola)
 {
@@ -94,7 +95,7 @@ typedef struct {
 	int vyhry;
 } Hrac;
 
-void zapis_vysledky(char mena[2][30])
+void zapis_vysledky(char meno[30])
 {
 	Hrac hraci[100];
 	int pocet_hracov = 0;
@@ -109,7 +110,7 @@ void zapis_vysledky(char mena[2][30])
 
 	int najdeny = 0;
 	for (int i = 0; i < pocet_hracov; i++) {
-		if (strcmp(hraci[i].meno, mena[0]) == 0) {
+		if (strcmp(hraci[i].meno, meno) == 0) {
 			hraci[i].vyhry++;
 			najdeny = 1;
 			break;
@@ -117,7 +118,7 @@ void zapis_vysledky(char mena[2][30])
 	}
 
 	if (!najdeny && pocet_hracov < 100) {
-		strcpy_s(hraci[pocet_hracov].meno, sizeof(hraci[pocet_hracov].meno), mena[0]);
+		strcpy_s(hraci[pocet_hracov].meno, sizeof(hraci[pocet_hracov].meno), meno);
 		hraci[pocet_hracov].vyhry = 1;
 		pocet_hracov++;
 	}
@@ -128,4 +129,67 @@ void zapis_vysledky(char mena[2][30])
 		}
 		fclose(subor);
 	}
+}
+
+void tah_pocitaca(char plocha[20][20], int velkost_pola, char znak_pc, char znak_hraca, int* x, int* y)
+{
+	// Skusi ci moze PC hned vyhrat
+	for (int r = 0; r < velkost_pola; r++)
+	{
+		for (int c = 0; c < velkost_pola; c++)
+		{
+			if (plocha[r][c] == '.')
+			{
+				plocha[r][c] = znak_pc;
+				if (spocitaj_znaky(plocha, velkost_pola, znak_pc) == 1)
+				{
+					plocha[r][c] = '.';
+					*x = r + 1;
+					*y = c + 1;
+					return;
+				}
+				plocha[r][c] = '.';
+			}
+		}
+	}
+
+	// Skusi ci by v dalsom tahu vyhral hrac a zablokuje ho
+	for (int r = 0; r < velkost_pola; r++)
+	{
+		for (int c = 0; c < velkost_pola; c++)
+		{
+			if (plocha[r][c] == '.')
+			{
+				plocha[r][c] = znak_hraca;
+				if (spocitaj_znaky(plocha, velkost_pola, znak_hraca) == 1)
+				{
+					plocha[r][c] = '.';
+					*x = r + 1;
+					*y = c + 1;
+					return;
+				}
+				plocha[r][c] = '.';
+			}
+		}
+	}
+
+	// Ak je stred plochy volny obsadi ho
+	int stred = velkost_pola / 2;
+	if (plocha[stred][stred] == '.')
+	{
+		*x = stred + 1;
+		*y = stred + 1;
+		return;
+	}
+
+	// Vyberie nahodne volne policko
+	int r, c;
+	do
+	{
+		r = rand() % velkost_pola;
+		c = rand() % velkost_pola;
+	} while (plocha[r][c] != '.');
+
+	*x = r + 1;
+	*y = c + 1;
 }

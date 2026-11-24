@@ -5,6 +5,7 @@
 #include "plocha.h"
 #include <stdlib.h>
 #include <time.h>
+#include <string.h>
 
 
 int main()
@@ -19,7 +20,6 @@ int main()
 	int dalsia_hra = 1;
 	int beh_programu = 1;
 	int tahy[2];
-	int pocet_tahov = 0;
 	int volba;
 
 	while (beh_programu == 1)
@@ -28,25 +28,26 @@ int main()
 		printf("\nVitajte v hre Piskvorky! \n");
 		printf("MENU: \n");
 		printf("1. Hra pre dvoch hracov \n");
-		printf("2. Tabulka s vysledkami \n");
-		printf("3. Ukoncit hru \n");
+		printf("2. Hra proti pocitacu (Single-player) \n");
+		printf("3. Tabulka s vysledkami \n");
+		printf("4. Ukoncit hru \n");
 
 		printf("Zadaj svoj vyber: ");
 		if (scanf_s("%d", &volba) != 1)
 		{
-			printf("Nespravny vstup! Zadaj cislo 1, 2 alebo 3. \n");
+			printf("Nespravny vstup! Zadaj cislo 1, 2, 3 alebo 4. \n");
 			while (getchar() != '\n'); // vycistenie bufferu
 			return 1;
 		}
 
-		while (volba < 1 || volba > 3)
+		while (volba < 1 || volba > 4)
 		{
-			printf("Nespravny vstup! Zadaj cislo 1, 2 alebo 3. \n");
+			printf("Nespravny vstup! Zadaj cislo 1, 2, 3 alebo 4. \n");
 			scanf_s("%d", &volba);
 		}
 
 		// leaderboard
-		if (volba == 2)
+		if (volba == 3)
 		{
 			int stav_tabulky = 0;
 			while (stav_tabulky == 0) {
@@ -76,17 +77,25 @@ int main()
 			}
 		}
 
-		// hra pre dvoch hracov
-		if (volba == 1) {
-			int bol_vitaz = 0;
+		// hra pre dvoch hracov alebo proti pocitacu
+		if (volba == 1 || volba == 2) {
+			int je_singleplayer = (volba == 2);
 			dalsia_hra = 1;
+
 			printf("Zadaj meno 1. hraca: ");
 			scanf_s("%s", mena[0], 30);
-			printf("Zadaj meno 2. hraca: ");
-			scanf_s("%s", mena[1], 30);
+
+			if (je_singleplayer) {
+				strcpy_s(mena[1], 30, "PC");
+			}
+			else {
+				printf("Zadaj meno 2. hraca: ");
+				scanf_s("%s", mena[1], 30);
+			}
 
 			while (dalsia_hra == 1)
 			{
+				int bol_vitaz = 0;
 				int aktualny_hrac = (rand() % 2) + 1; // nahodne zvolenie zacinajuceho hraca
 				char aktualny_znak = 'O';
 				tahy[0] = 0;
@@ -115,14 +124,23 @@ int main()
 				while (1)
 				{
 					printf("Na rade je hrac: %s \n", mena[aktualny_hrac - 1]);
-					printf("Zadaj suradnice oddelene medzerou (riadok stlpec): ");
-					if (scanf_s("%d %d", &x, &y) != 2)
+					
+					if (je_singleplayer && aktualny_hrac == 2)
 					{
-						printf("Nespravny vstup! Zadaj cisla od 1 do %d. \n", velkost_pola);
-						while (getchar() != '\n'); // vycistenie bufferu
-						continue;
+						char znak_hraca = (aktualny_znak == 'O') ? 'X' : 'O';
+						tah_pocitaca(plocha, velkost_pola, aktualny_znak, znak_hraca, &x, &y);
+						printf("Pocitac zvolil suradnice: %d %d\n", x, y);
 					}
-					pocet_tahov++;
+					else
+					{
+						printf("Zadaj suradnice oddelene medzerou (riadok stlpec): ");
+						if (scanf_s("%d %d", &x, &y) != 2)
+						{
+							printf("Nespravny vstup! Zadaj cisla od 1 do %d. \n", velkost_pola);
+							while (getchar() != '\n'); // vycistenie bufferu
+							continue;
+						}
+					}
 
 					// ak su suradnice mimo pola alebo uz je suradnica zabrana, program preskoci na zaciatok cyklu 
 					if (overenie_suradnic(plocha, x, y, velkost_pola) == 0)
@@ -137,7 +155,7 @@ int main()
 					if (spocitaj_znaky(plocha, velkost_pola, aktualny_znak) == 1)
 					{
 						printf("Vyhral hrac %s ", mena[aktualny_hrac - 1]);
-						printf("v %d tahoch. \n", (pocet_tahov + 1) / 2);
+						printf("v %d tahoch. \n", tahy[aktualny_hrac - 1]);
 						bol_vitaz = 1;
 						break; // koniec cyklu while (1)
 					}
@@ -153,7 +171,8 @@ int main()
 
 				}
 
-				if (bol_vitaz == 1) {
+				// do tabulky zapisujeme len ludskych hracov
+				if (bol_vitaz == 1 ) {
 					zapis_vysledky(mena[aktualny_hrac - 1]); // zapis vysledkov do suboru
 				}
 
@@ -180,7 +199,7 @@ int main()
 		}
 
 		// koniec programu
-		if (volba == 3)
+		if (volba == 4)
 		{
 			printf("Hra skoncila. \n");
 			beh_programu = 0;
