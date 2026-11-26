@@ -1,6 +1,5 @@
 ﻿// piskvorky.cpp : Defines the entry point for the application.
 
-#include "piskvorky.h"
 #include <stdio.h>
 #include "plocha.h"
 #include <stdlib.h>
