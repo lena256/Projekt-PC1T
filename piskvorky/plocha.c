@@ -71,7 +71,7 @@ int spocitaj_znaky(char plocha[20][20], int velkost_pola, char aktualny_znak, in
 				for (int s=0; s<4; s++)
 				{
 					int pocet = 1;
-					int nr = r + dr[s];
+					int nr = r + dr[s]; //vypocitanie suradnic susedneho policka
 					int nc = c + dc[s];
 					while (nr >= 0 && nr < velkost_pola && nc >= 0 && nc < velkost_pola && plocha[nr][nc] == aktualny_znak)
 					{
@@ -126,7 +126,7 @@ void zapis_vysledky(char meno[30])
 	}
 }
 
-void tah_pocitaca(char plocha[20][20], int velkost_pola, char znak_pc, char znak_hraca, int hladany_pocet, int* x, int* y)
+void tah_pocitaca(char plocha[20][20], int velkost_pola, char znak_pc, char znak_hraca, int hladany_pocet, int* x, int* y) //x,y zapisujeme priamo do main
 {
 	// Skusi ci moze PC hned vyhrat
 	for (int r = 0; r < velkost_pola; r++)
@@ -138,7 +138,7 @@ void tah_pocitaca(char plocha[20][20], int velkost_pola, char znak_pc, char znak
 				plocha[r][c] = znak_pc;
 				if (spocitaj_znaky(plocha, velkost_pola, znak_pc, hladany_pocet) == 1)
 				{
-					plocha[r][c] = '.';
+					plocha[r][c] = '.'; // skutocny zapis je az v main
 					*x = r + 1;
 					*y = c + 1;
 					return;
@@ -177,7 +177,7 @@ void tah_pocitaca(char plocha[20][20], int velkost_pola, char znak_pc, char znak
 		return;
 	}
 
-	// Vyberie nahodne volne policko
+	// Vyberie nahodne volne policko, kym nenajde volne
 	int r, c;
 	do
 	{
@@ -189,6 +189,7 @@ void tah_pocitaca(char plocha[20][20], int velkost_pola, char znak_pc, char znak
 	*y = c + 1;
 }
 
+//rebricek top 10
 void zobraz_tabulku(void)
 {
 	Hrac hraci[100];
@@ -241,6 +242,7 @@ int uloz_hru(char plocha[20][20], int velkost_pola, int hladany_pocet, int je_si
 	fprintf(subor, "%d %c\n", aktualny_hrac, aktualny_znak);
 	fprintf(subor, "%d %d\n", tahy[0], tahy[1]);
 
+	// ulozenie celej hracej plochy
 	for (int r = 0; r < velkost_pola; r++) {
 		for (int c = 0; c < velkost_pola; c++) {
 			fprintf(subor, "%c", plocha[r][c]);

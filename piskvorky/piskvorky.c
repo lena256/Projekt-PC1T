@@ -68,10 +68,12 @@ int main()
 				printf("Hra bola uspesne nacitana!\n");
 			}
 			else {
+				// ak je volba 2, do premenj sa ulozi 1
 				je_singleplayer = (volba == 2); // bez 'int', zapisuje do vonkajsej premennej
 
 				printf("Zadaj meno 1. hraca: ");
-				scanf_s("%29s", mena[0], (unsigned)sizeof(mena[0]));
+				scanf_s("%29s", mena[0], (unsigned)sizeof(mena[0])); //nacita sa maximalne 29 znakov
+				while (getchar() != '\n');
 
 				if (je_singleplayer) {
 					strcpy_s(mena[1], sizeof(mena[1]), "PC");
@@ -79,6 +81,7 @@ int main()
 				else {
 					printf("Zadaj meno 2. hraca: ");
 					scanf_s("%29s", mena[1], (unsigned)sizeof(mena[1]));
+					while (getchar() != '\n');
 				}
 			}
 
@@ -118,7 +121,8 @@ int main()
 
 					while (hladany_pocet < 3 || hladany_pocet > 5 || hladany_pocet > velkost_pola)
 					{
-						printf("Zla hodnota! Zadaj cislo od 3 do 5 (najviac %d): ", velkost_pola);
+						int max_znakov = (velkost_pola < 5) ? velkost_pola : 5;
+						printf("Zla hodnota! Zadaj cislo od 3 do %d: ", max_znakov);
 						scanf_s("%d", &hladany_pocet);
 					}
 
