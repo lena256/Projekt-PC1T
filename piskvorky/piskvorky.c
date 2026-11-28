@@ -58,7 +58,6 @@ int main()
 			dalsia_hra = 1;
 
 			if (volba == 3) {
-				// Nacita vsetky premenne priamo do premennych na zaciatku main()
 				if (nacitaj_hru(plocha, &velkost_pola, &hladany_pocet, &je_singleplayer,
 					mena, &aktualny_hrac, &aktualny_znak, tahy) == 0) {
 					printf("Ziadna ulozena hra nebola najdena!\n");
@@ -68,11 +67,11 @@ int main()
 				printf("Hra bola uspesne nacitana!\n");
 			}
 			else {
-				// ak je volba 2, do premenj sa ulozi 1
-				je_singleplayer = (volba == 2); // bez 'int', zapisuje do vonkajsej premennej
+				// ak je volba 2, do premennej sa ulozi 1
+				je_singleplayer = (volba == 2); 
 
 				printf("Zadaj meno 1. hraca: ");
-				scanf_s("%29s", mena[0], (unsigned)sizeof(mena[0])); //nacita sa maximalne 29 znakov
+				scanf_s("%29s", mena[0], (unsigned)sizeof(mena[0])); // nacita sa maximalne 29 znakov
 				while (getchar() != '\n');
 
 				if (je_singleplayer) {
@@ -90,10 +89,10 @@ int main()
 				int bol_vitaz = 0;
 				int hra_ulozena = 0;
 
-				// Pri novej hre nastavime zaciatocne hodnoty; pri nacitanej ich uz mame zo suboru
+				// pri novej hre nastavime zaciatocne hodnoty; pri nacitanej ich uz mame zo suboru
 				if (nacitana_hra == 0) {
-					aktualny_hrac = (rand() % 2) + 1; // bez 'int'
-					aktualny_znak = 'O';              // bez 'char'
+					aktualny_hrac = (rand() % 2) + 1; 
+					aktualny_znak = 'O';              
 					tahy[0] = 0;
 					tahy[1] = 0;
 
@@ -153,7 +152,7 @@ int main()
 							continue;
 						}
 
-						// Ulozenie aktualneho stavu hry a navrat do menu
+						// ulozenie aktualneho stavu hry a navrat do menu
 						if (x == 0 && y == 0)
 						{
 							if (uloz_hru(plocha, velkost_pola, hladany_pocet, je_singleplayer,
@@ -197,7 +196,7 @@ int main()
 					aktualny_znak = (aktualny_znak == 'O') ? 'X' : 'O';
 				}
 
-				// Ak hrac hru len ulozil, preskocime zapis do tabulky aj otazku na dalsie kolo
+				// ak hrac hru len ulozil, preskocime zapis do tabulky aj otazku na dalsie kolo
 				if (hra_ulozena == 1) {
 					break;
 				}
